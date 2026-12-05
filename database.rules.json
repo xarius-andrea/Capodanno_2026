@@ -1,0 +1,82 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "capodanno": {
+      ".read": true,
+      "estimated": {
+        ".write": "auth != null && auth.token.admin === true",
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      },
+      "people": {
+        "$personId": {
+          ".write": "auth != null && (auth.token.admin === true || (auth.token.firebase.sign_in_provider === 'anonymous' && ((!data.exists() && newData.exists()) || (data.exists() && newData.exists() && newData.child('name').val() === data.child('name').val() && newData.child('drink').val() === data.child('drink').val() && newData.child('foodNotes').val() === data.child('foodNotes').val()))))",
+          ".validate": "newData.hasChildren(['name', 'amountDue', 'paidAmount', 'received', 'drink']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 70 && newData.child('amountDue').isNumber() && newData.child('amountDue').val() >= 0 && newData.child('paidAmount').isNumber() && newData.child('paidAmount').val() >= 0 && newData.child('received').isBoolean() && newData.child('drink').isBoolean()",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 70"
+          },
+          "amountDue": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "paidAmount": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "received": {
+            ".validate": "newData.isBoolean()"
+          },
+          "drink": {
+            ".validate": "newData.isBoolean()"
+          },
+          "foodNotes": {
+            ".validate": "auth.token.admin === true && newData.isString() && newData.val().length <= 250"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      },
+      "items": {
+        "$itemId": {
+          ".write": "auth != null && (auth.token.admin === true || auth.token.firebase.sign_in_provider === 'anonymous')",
+          ".validate": "newData.hasChildren(['name', 'qty', 'price', 'done']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 100 && newData.child('qty').isString() && newData.child('qty').val().length <= 80 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('done').isBoolean()",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+          },
+          "qty": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "price": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "done": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      },
+      "alcohol": {
+        "$itemId": {
+          ".write": "auth != null && (auth.token.admin === true || auth.token.firebase.sign_in_provider === 'anonymous')",
+          ".validate": "newData.hasChildren(['name', 'qty', 'price', 'done']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 100 && newData.child('qty').isString() && newData.child('qty').val().length <= 80 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('done').isBoolean()",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+          },
+          "qty": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "price": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "done": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
+    }
+  }
+}

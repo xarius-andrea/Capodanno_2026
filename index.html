@@ -80,24 +80,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
       <form id="personForm">
         <div class="formgrid">
           <input id="personName" placeholder="Nome e cognome" required maxlength="70">
-          <input id="personPaid" class="no-spinner" type="number" min="0" step="0.01" placeholder=" € Versati">
+          <input id="personDue" class="no-spinner" type="number" min="0" step="0.01" placeholder="Quota da versare €" required>
           <select id="personDrink"><option value="yes">Beve alcolici</option><option value="no">Non beve alcolici</option></select>
         </div>
-        <input id="personFood" placeholder="Allergie / intolleranze / note alimentari (facoltativo)" maxlength="250" style="margin-bottom:10px">
         <button type="submit">＋ Aggiungi invitato</button>
       </form>
+      <p id="personFormStatus" class="note" role="status" aria-live="polite"></p>
       <div id="peopleList"><p class="empty">Nessun invitato ancora.</p></div>
     </section>
 
     <section class="card">
       <h2>💶 Riepilogo quote</h2>
-      <label class="muted" for="baseQuote">Quota base prevista per persona (€)</label>
-      <input id="baseQuote" type="number" min="0" step="0.01" value="10" style="margin:6px 0 12px">
       <div class="summaryline"><span>Quote ricevute</span><strong id="sumReceived">€ 0,00</strong></div>
       <div class="summaryline"><span>Quote previste</span><strong id="sumExpected">€ 0,00</strong></div>
       <div class="summaryline"><span>Da raccogliere</span><strong id="sumDue">€ 0,00</strong></div>
       <div class="summaryline"><span>Totale spese</span><strong id="sumSpent">€ 0,00</strong></div>
-      <p class="note">Il versato è modificabile nella scheda di ogni invitato. Il riepilogo considera la quota base prevista per tutti.</p>
+      <p class="note">La quota da versare viene indicata per ogni partecipante; l'importo ricevuto viene registrato dall'amministratore.</p>
     </section>
 
     <section class="card" id="foodCard">
@@ -129,7 +127,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
     <p class="muted">RIBADISCO ANCORA UNA VOLTA <b>NON SCRIVETE NOMI O COSE A CAZZO</b>, per intenderci: <b>NON</b> voglio vedere "dildi" o robe simili nella lista delle cose da mangiare e vi pregherei di <b>NON</b> aggiungere personaggi inopportuni nella lista dei partecipanti, grazie :)</p>
   </section>
 </main>
-<footer>Capodanno insieme · Bacheca condivisa</footer>
+<footer>Capodanno insieme · Bacheca condivisa · <a href="admin.html">Area amministratore</a></footer>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
@@ -183,28 +181,20 @@ function renderPeople(){
     const entryKey=`people:${key}`;
     box.open=openEntries.has(entryKey);
     box.addEventListener('toggle',()=>{if(box.open)openEntries.add(entryKey);else openEntries.delete(entryKey);});
+    const amountDue=Number(p.amountDue??data.estimated)||0;
+    const paidAmount=Number(p.paidAmount)||0;
+    const received=p.received===true||(p.received===undefined&&paidAmount>0);
     const summary=el('summary',{class:'entry-summary'});
     summary.append(el('span',{class:'entry-main person-name'},p.name||'Invitato senza nome'));
-    summary.append(el('span',{class:'entry-meta'},`Versato: ${money(p.paidAmount)}`));
+    summary.append(el('span',{class:'entry-meta'},`Da versare: ${money(amountDue)}`));
     const details=el('div',{class:'entry-details'});
-    details.append(actionButton('Elimina','tiny danger',()=>{if(confirm('Eliminare questo invitato?'))remove(ref(db,`capodanno/people/${key}`));}));
     const pills=el('div',{class:'pills'});
-    pills.append(el('span',{class:`pill ${Number(p.paidAmount)>0?'paid':''}`},`Versato: ${money(p.paidAmount)}`));
+    pills.append(el('span',{class:'pill'},`Da versare: ${money(amountDue)}`));
+    pills.append(el('span',{class:`pill ${received?'paid':''}`},`Versato: ${money(paidAmount)}`));
+    pills.append(el('span',{class:`pill ${received?'paid':'warn'}`},received?'Ricevuta':'Da ricevere'));
     pills.append(el('span',{class:'pill'},p.drink===false?'No alcol':'Alcolici sì'));
     if(p.foodNotes) pills.append(el('span',{class:'pill warn'},`⚠ ${p.foodNotes}`));
-    details.append(pills);
-    const fields=el('div',{class:'person-fields'});
-    const name=el('input',{value:p.name||'',placeholder:'Nome'});
-    name.addEventListener('change',()=>update(ref(db,`capodanno/people/${key}`),{name:name.value.trim()}));
-    const paid=amountInput(p.paidAmount,(v)=>update(ref(db,`capodanno/people/${key}`),{paidAmount:v}),'Versato in euro');
-    const drink=el('select');
-    drink.append(el('option',{value:'yes'},'Beve alcolici'),el('option',{value:'no'},'Non beve'));
-    drink.value=p.drink===false?'no':'yes';
-    drink.addEventListener('change',()=>update(ref(db,`capodanno/people/${key}`),{drink:drink.value==='yes'}));
-    fields.append(name,paid,drink);details.append(fields);
-    const notes=el('input',{value:p.foodNotes||'',placeholder:'Allergie / intolleranze / note alimentari'});
-    notes.addEventListener('change',()=>update(ref(db,`capodanno/people/${key}`),{foodNotes:notes.value.trim()}));
-    details.append(notes);box.append(summary,details);root.append(box);
+    details.append(pills);box.append(summary,details);root.append(box);
   }
 }
 function renderItems(group,rootId){
@@ -242,7 +232,7 @@ function renderItems(group,rootId){
 function renderSummary(){
   const people=Object.values(data.people||{});
   const received=people.reduce((s,p)=>s+(Number(p.paidAmount)||0),0);
-  const expected=people.length*(Number(data.estimated)||0);
+  const expected=people.reduce((s,p)=>s+(Number(p.amountDue??data.estimated)||0),0);
   const food=Object.values(data.items||{}).reduce((s,x)=>s+(Number(x.price)||0),0);
   const drinks=Object.values(data.alcohol||{}).reduce((s,x)=>s+(Number(x.price)||0),0);
   const spent=food+drinks;
@@ -254,12 +244,20 @@ function renderSummary(){
 }
 function render(){
   renderPeople();renderItems('items','foodList');renderItems('alcohol','drinkList');renderSummary();
-  if(document.activeElement!==$('baseQuote'))$('baseQuote').value=Number(data.estimated)||0;
 }
 $('personForm').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('personName').value.trim();if(!name)return;
-  await push(ref(db,'capodanno/people'),{name,paidAmount:Math.max(0,Number($('personPaid').value)||0),drink:$('personDrink').value==='yes',foodNotes:$('personFood').value.trim()});
-  e.target.reset();
+  const amountDue=Number($('personDue').value);
+  if(!Number.isFinite(amountDue)||amountDue<0){$('personDue').reportValidity();return;}
+  const button=e.target.querySelector('button[type="submit"]');
+  button.disabled=true;$('personFormStatus').textContent='Salvataggio in corso…';
+  try{
+    await push(ref(db,'capodanno/people'),{name,amountDue,paidAmount:0,received:false,drink:$('personDrink').value==='yes'});
+    e.target.reset();$('personFormStatus').textContent='Partecipante aggiunto.';
+  }catch(err){
+    console.error('Errore durante l’aggiunta del partecipante:',err);
+    $('personFormStatus').textContent='Impossibile aggiungere il partecipante. Riprova.';
+  }finally{button.disabled=false;}
 });
 function addItemForm(formId,group,prefix){
   $(formId).addEventListener('submit',async e=>{
@@ -269,7 +267,6 @@ function addItemForm(formId,group,prefix){
   });
 }
 addItemForm('foodForm','items','food');addItemForm('drinkForm','alcohol','drink');
-$('baseQuote').addEventListener('change',()=>update(ref(db,'capodanno'),{estimated:Math.max(0,Number($('baseQuote').value)||0)}));
 
 try{
   await signInAnonymously(auth);
