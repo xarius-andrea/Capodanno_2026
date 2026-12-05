@@ -187,6 +187,7 @@ function renderPeople(){
     const summary=el('summary',{class:'entry-summary'});
     summary.append(el('span',{class:'entry-main person-name'},p.name||'Invitato senza nome'));
     summary.append(el('span',{class:'entry-meta'},`Da versare: ${money(amountDue)}`));
+    if(received) summary.append(el('span',{class:'pill paid'},'Ricevuta'));
     const details=el('div',{class:'entry-details'});
     const pills=el('div',{class:'pills'});
     pills.append(el('span',{class:'pill'},`Da versare: ${money(amountDue)}`));
