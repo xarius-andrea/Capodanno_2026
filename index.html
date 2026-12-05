@@ -191,7 +191,7 @@ function renderPeople(){
     const pills=el('div',{class:'pills'});
     pills.append(el('span',{class:'pill'},`Da versare: ${money(amountDue)}`));
     pills.append(el('span',{class:`pill ${received?'paid':''}`},`Versato: ${money(paidAmount)}`));
-    pills.append(el('span',{class:`pill ${received?'paid':'warn'}`},received?'Ricevuta':'Da ricevere'));
+    pills.append(el('span',{class:`pill ${received?'paid':'warn'}`},received?'Quota ricevuta':'Quota da ricevere'));
     pills.append(el('span',{class:'pill'},p.drink===false?'No alcol':'Alcolici sì'));
     if(p.foodNotes) pills.append(el('span',{class:'pill warn'},`⚠ ${p.foodNotes}`));
     details.append(pills);box.append(summary,details);root.append(box);
