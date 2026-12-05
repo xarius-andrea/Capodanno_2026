@@ -20,6 +20,8 @@ main{width:min(1100px,100%);margin:0 auto;padding:18px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}
 .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 input,select,textarea{font:inherit;color:inherit;background:#fff;border:1px solid #dce3dc;border-radius:9px;padding:10px;min-width:0;width:100%}
+input.no-spinner::-webkit-inner-spin-button,input.no-spinner::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input.no-spinner{-moz-appearance:textfield;appearance:textfield}
 input:focus,select:focus,textarea:focus{outline:2px solid #b9d1c1;border-color:#789984}
 button{border:0;border-radius:9px;background:var(--green);color:white;padding:10px 13px;font:600 14px system-ui;cursor:pointer}
 button:hover{filter:brightness(1.1)}button:disabled{opacity:.5;cursor:wait}.secondary{background:#eaf0eb;color:var(--green)}.danger{background:#f9eaea;color:var(--red)}.tiny{padding:7px 9px;font-size:12px}
@@ -38,22 +40,28 @@ button:hover{filter:brightness(1.1)}button:disabled{opacity:.5;cursor:wait}.seco
 details[open]>.entry-summary::after{transform:rotate(225deg)}
 .entry-summary:focus-visible{outline:2px solid #789984;outline-offset:2px;border-radius:4px}
 .entry-main{flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal;transform:translateY(2px)}
-.entry-meta{flex:1;min-width:0;color:var(--muted);font-size:13px;font-weight:600;text-align:center;overflow-wrap:anywhere}
+.entry-meta{flex:1;min-width:0;color:var(--muted);font-size:13px;font-weight:600;text-align:center;overflow-wrap:anywhere;transform:translateY(2px)}
 .entry-details{display:grid;gap:9px}
 .person-name{font-weight:700}.muted{color:var(--muted);font-size:13px}
 .pills{display:flex;gap:7px;flex-wrap:wrap}.pill{font-size:12px;background:#edf3ee;color:#315843;padding:4px 8px;border-radius:99px}.pill.warn{background:#fff2df;color:#865719}.pill.paid{background:#e5f4e9;color:#21623b}
 .person-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .check{display:flex;align-items:center;gap:7px;font-size:13px}.check input{width:auto}
 #foodList .item-title{font-weight:700}
-#foodList .check{min-height:44px;padding:8px 12px;gap:10px;border-radius:9px;background:#eaf0eb;color:var(--green);font-size:15px;cursor:pointer}
-#foodList .check input{width:22px;height:22px;accent-color:var(--green)}
+#foodList .entry-summary,#drinkList .entry-summary{gap:8px}
+#foodList .check,#drinkList .check{min-height:44px;padding:8px 6px;gap:6px;border-radius:9px;background:#e2ebe4;color:var(--green);font-size:15px;cursor:pointer}
+#foodList .check input,#drinkList .check input{width:26px;height:26px;accent-color:var(--green)}
+#foodList .entry-main,#drinkList .entry-main{flex:0 1 30%}
+#foodList .entry-meta-stack,#drinkList .entry-meta-stack{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:2px}
+#foodList .entry-meta-stack .entry-meta,#drinkList .entry-meta-stack .entry-meta{flex:none;white-space:normal}
+#foodList .entry-summary>.check,#drinkList .entry-summary>.check{flex:none;white-space:nowrap}
 .item-grid{display:grid;grid-template-columns:2fr .8fr .8fr auto;gap:8px;align-items:center}
 .item.done{opacity:.62}.item.done .item-title{text-decoration:line-through}
 .empty{color:var(--muted);font-size:14px;padding:10px 0}
 .summaryline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.summaryline:last-child{border:0}
 .note{font-size:12px;color:var(--muted);margin-top:12px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px}
-@media(max-width:720px){main{padding:12px}.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.full{grid-column:auto}.formgrid{grid-template-columns:1fr 1fr}.formgrid input:first-child{grid-column:1/-1}.person-fields{grid-template-columns:1fr 1fr}.item-grid{grid-template-columns:1fr 1fr}.item-grid input:first-child{grid-column:1/-1}.item-grid button{grid-column:2}.stat strong{font-size:19px}}
+@media(max-width:720px){main{padding:12px}.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.full{grid-column:auto}.formgrid{grid-template-columns:1fr 1fr}.formgrid input:first-child{grid-column:1/-1}.person-fields{grid-template-columns:1fr 1fr}.item-grid{grid-template-columns:1fr 1fr}.item-grid input:first-child{grid-column:1/-1}.item-grid button{grid-column:2}.stat strong{font-size:19px}#foodList .entry-main,#drinkList .entry-main{flex-basis:20%}}
+@media(max-width:340px){#foodList .entry-summary,#drinkList .entry-summary{gap:4px}#foodList .entry-main,#drinkList .entry-main{flex-basis:22%}#foodList .check,#drinkList .check{padding:8px 0;gap:4px}}
 </style>
 </head>
 <body>
@@ -72,7 +80,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
       <form id="personForm">
         <div class="formgrid">
           <input id="personName" placeholder="Nome e cognome" required maxlength="70">
-          <input id="personPaid" type="number" min="0" step="0.01" placeholder="Versato €" value="0">
+          <input id="personPaid" class="no-spinner" type="number" min="0" step="0.01" placeholder=" € Versati">
           <select id="personDrink"><option value="yes">Beve alcolici</option><option value="no">Non beve alcolici</option></select>
         </div>
         <input id="personFood" placeholder="Allergie / intolleranze / note alimentari (facoltativo)" maxlength="250" style="margin-bottom:10px">
@@ -97,7 +105,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
       <form id="foodForm" class="item-grid">
         <input id="foodName" placeholder="Es. Panettone, piatti…" required maxlength="100">
         <input id="foodQty" placeholder="Quantità" maxlength="30">
-        <input id="foodPrice" type="number" min="0" step="0.01" placeholder="Costo €" value="0">
+        <input id="foodPrice" class="no-spinner" type="number" min="0" step="0.01" placeholder=" Costo">
         <button type="submit">＋</button>
       </form>
       <div id="foodList"><p class="empty">Nessuna voce inserita.</p></div>
@@ -108,7 +116,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
       <form id="drinkForm" class="item-grid">
         <input id="drinkName" placeholder="Es. Prosecco, acqua…" required maxlength="100">
         <input id="drinkQty" placeholder="Quantità" maxlength="30">
-        <input id="drinkPrice" type="number" min="0" step="0.01" placeholder="Costo €" value="0">
+        <input id="drinkPrice" class="no-spinner" type="number" min="0" step="0.01" placeholder=" Costo">
         <button type="submit">＋</button>
       </form>
       <div id="drinkList"><p class="empty">Nessuna voce inserita.</p></div>
@@ -161,7 +169,7 @@ function actionButton(label, cls, fn){
   b.addEventListener('click',fn); return b;
 }
 function amountInput(value, onChange, placeholder='€'){
-  const i=el('input',{type:'number',min:'0',step:'0.01',value:Number(value)||0});
+  const i=el('input',{type:'number',min:'0',step:'0.01',value:Number(value)||0,class:'no-spinner'});
   i.setAttribute('aria-label',placeholder);
   i.addEventListener('change',()=>onChange(Math.max(0,Number(i.value)||0)));
   return i;
@@ -209,11 +217,11 @@ function renderItems(group,rootId){
     box.open=openEntries.has(entryKey);
     box.addEventListener('toggle',()=>{if(box.open)openEntries.add(entryKey);else openEntries.delete(entryKey);});
     const summary=el('summary',{class:'entry-summary'});
-    summary.append(
-      el('span',{class:'entry-main item-title'},item.name||'Voce'),
-      el('span',{class:'entry-meta item-title'},`Quantità: ${item.qty||'—'}`),
-      el('span',{class:'entry-meta'},`Costo: ${money(item.price)}`)
-    );
+    const title=el('span',{class:'entry-main item-title'},item.name||'Voce');
+    const quantity=el('span',{class:'entry-meta item-title'},`Quantità: ${item.qty||'—'}`);
+    const cost=el('span',{class:'entry-meta'},`Costo: ${money(item.price)}`);
+    const meta=el('span',{class:'entry-meta-stack'});
+    meta.append(quantity,cost);summary.append(title,meta);
     const details=el('div',{class:'entry-details'});
     details.append(actionButton('Elimina','tiny danger',()=>{if(confirm('Eliminare questa voce?'))remove(ref(db,`capodanno/${group}/${key}`));}));
     const controls=el('div',{class:'item-grid'});
@@ -223,8 +231,11 @@ function renderItems(group,rootId){
     qty.addEventListener('change',()=>update(ref(db,`capodanno/${group}/${key}`),{qty:qty.value.trim()}));
     const price=amountInput(item.price,(v)=>update(ref(db,`capodanno/${group}/${key}`),{price:v}),'Costo in euro');
     const check=el('label',{class:'check'});const cb=el('input',{type:'checkbox'});cb.checked=!!item.done;
+    check.addEventListener('click',e=>e.stopPropagation());
     cb.addEventListener('change',()=>update(ref(db,`capodanno/${group}/${key}`),{done:cb.checked}));
-    check.append(cb,document.createTextNode('Preso'));controls.append(name,qty,price,check);
+    check.append(cb,document.createTextNode('Preso'));
+    summary.append(check);
+    controls.append(name,qty,price);
     details.append(controls);box.append(summary,details);root.append(box);
   }
 }
@@ -248,13 +259,13 @@ function render(){
 $('personForm').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('personName').value.trim();if(!name)return;
   await push(ref(db,'capodanno/people'),{name,paidAmount:Math.max(0,Number($('personPaid').value)||0),drink:$('personDrink').value==='yes',foodNotes:$('personFood').value.trim()});
-  e.target.reset();$('personPaid').value='0';
+  e.target.reset();
 });
 function addItemForm(formId,group,prefix){
   $(formId).addEventListener('submit',async e=>{
     e.preventDefault();const name=$(`${prefix}Name`).value.trim();if(!name)return;
     await push(ref(db,`capodanno/${group}`),{name,qty:$(`${prefix}Qty`).value.trim(),price:Math.max(0,Number($(`${prefix}Price`).value)||0),done:false});
-    e.target.reset();$(`${prefix}Price`).value='0';
+    e.target.reset();
   });
 }
 addItemForm('foodForm','items','food');addItemForm('drinkForm','alcohol','drink');
