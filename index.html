@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17251f">
+<title>Capodanno · Organizzazione</title>
+<style>
+:root{--bg:#f4f6f2;--card:#fff;--ink:#1d2923;--muted:#69756e;--green:#244b39;--line:#e4e9e4;--red:#a63232;--gold:#d8b66a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(125deg,#17251f,#315843);color:white;padding:28px 18px 24px;text-align:center}
+header h1{margin:0;font-size:clamp(25px,5vw,36px)}header p{margin:7px 0 0;color:#dce7df}
+main{width:min(1100px,100%);margin:0 auto;padding:18px}
+.status{font-size:13px;color:var(--muted);margin:0 0 14px;display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#c58c35;display:inline-block}.dot.ok{background:#31965b}.dot.bad{background:#b43d3d}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px #17251f0a}
+.stat{padding:15px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:22px}
+.card{padding:18px;margin-bottom:16px}.card h2{font-size:19px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+input,select,textarea{font:inherit;color:inherit;background:#fff;border:1px solid #dce3dc;border-radius:9px;padding:10px;min-width:0;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #b9d1c1;border-color:#789984}
+button{border:0;border-radius:9px;background:var(--green);color:white;padding:10px 13px;font:600 14px system-ui;cursor:pointer}
+button:hover{filter:brightness(1.1)}button:disabled{opacity:.5;cursor:wait}.secondary{background:#eaf0eb;color:var(--green)}.danger{background:#f9eaea;color:var(--red)}.tiny{padding:7px 9px;font-size:12px}
+.formgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px;margin-bottom:12px}
+.person,.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;display:grid;gap:9px}
+.person-top,.item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.person-name{font-weight:700}.muted{color:var(--muted);font-size:13px}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pill{font-size:12px;background:#edf3ee;color:#315843;padding:4px 8px;border-radius:99px}.pill.warn{background:#fff2df;color:#865719}.pill.paid{background:#e5f4e9;color:#21623b}
+.person-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.check{display:flex;align-items:center;gap:7px;font-size:13px}.check input{width:auto}
+.item-grid{display:grid;grid-template-columns:2fr .8fr .8fr auto;gap:8px;align-items:center}
+.item.done{opacity:.62}.item.done .item-title{text-decoration:line-through}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+.summaryline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.summaryline:last-child{border:0}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px}
+@media(max-width:720px){main{padding:12px}.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.full{grid-column:auto}.formgrid{grid-template-columns:1fr 1fr}.formgrid input:first-child{grid-column:1/-1}.person-fields{grid-template-columns:1fr 1fr}.item-grid{grid-template-columns:1fr 1fr}.item-grid input:first-child{grid-column:1/-1}.item-grid button{grid-column:2}.stat strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header><h1>🎉 Capodanno insieme</h1><p>Una bacheca condivisa per organizzare la serata del 31 dicembre</p></header>
+<main>
+  <div class="status"><span class="dot" id="connectionDot"></span><span id="connectionText">Connessione in corso…</span></div>
+  <section class="stats">
+    <div class="stat"><small>Invitati</small><strong id="peopleCount">0</strong></div>
+    <div class="stat"><small>Quote ricevute</small><strong id="receivedTotal">€ 0,00</strong></div>
+    <div class="stat"><small>Spese inserite</small><strong id="expenseTotal">€ 0,00</strong></div>
+    <div class="stat"><small>Saldo attuale</small><strong id="balance">€ 0,00</strong></div>
+  </section>
+  <div class="grid">
+    <section class="card">
+      <h2>👥 Partecipanti</h2>
+      <form id="personForm">
+        <div class="formgrid">
+          <input id="personName" placeholder="Nome e cognome" required maxlength="70">
+          <input id="personPaid" type="number" min="0" step="0.01" placeholder="Versato €" value="0">
+          <select id="personDrink"><option value="yes">Beve alcolici</option><option value="no">Non beve alcolici</option></select>
+        </div>
+        <input id="personFood" placeholder="Allergie / intolleranze / note alimentari (facoltativo)" maxlength="250" style="margin-bottom:10px">
+        <button type="submit">＋ Aggiungi invitato</button>
+      </form>
+      <div id="peopleList"><p class="empty">Nessun invitato ancora.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>💶 Riepilogo quote</h2>
+      <label class="muted" for="baseQuote">Quota base prevista per persona (€)</label>
+      <input id="baseQuote" type="number" min="0" step="0.01" value="10" style="margin:6px 0 12px">
+      <div class="summaryline"><span>Quote ricevute</span><strong id="sumReceived">€ 0,00</strong></div>
+      <div class="summaryline"><span>Quote previste</span><strong id="sumExpected">€ 0,00</strong></div>
+      <div class="summaryline"><span>Da raccogliere</span><strong id="sumDue">€ 0,00</strong></div>
+      <div class="summaryline"><span>Totale spese</span><strong id="sumSpent">€ 0,00</strong></div>
+      <p class="note">Il versato è modificabile nella scheda di ogni invitato. Il riepilogo considera la quota base prevista per tutti.</p>
+    </section>
+
+    <section class="card">
+      <h2>🛒 Cibo e materiali</h2>
+      <form id="foodForm" class="item-grid">
+        <input id="foodName" placeholder="Es. Panettone, piatti…" required maxlength="100">
+        <input id="foodQty" placeholder="Quantità" maxlength="30">
+        <input id="foodPrice" type="number" min="0" step="0.01" placeholder="Costo €" value="0">
+        <button type="submit">＋</button>
+      </form>
+      <div id="foodList"><p class="empty">Nessuna voce inserita.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>🥂 Bevande e alcolici</h2>
+      <form id="drinkForm" class="item-grid">
+        <input id="drinkName" placeholder="Es. Prosecco, acqua…" required maxlength="100">
+        <input id="drinkQty" placeholder="Quantità" maxlength="30">
+        <input id="drinkPrice" type="number" min="0" step="0.01" placeholder="Costo €" value="0">
+        <button type="submit">＋</button>
+      </form>
+      <div id="drinkList"><p class="empty">Nessuna voce inserita.</p></div>
+    </section>
+  </div>
+  <section class="card">
+    <h2>ℹ️ Come funziona</h2>
+    <p class="muted">Tutti gli invitati che aprono questo stesso indirizzo vedono la medesima bacheca. Le aggiunte, le modifiche e le eliminazioni vengono sincronizzate automaticamente.</p>
+    <p class="muted">Per proteggere la bacheca, configura Firebase come indicato nelle istruzioni consegnate insieme al sito. Non pubblicare dati personali o informazioni sanitarie dettagliate: per le esigenze alimentari inserisci solo le informazioni strettamente necessarie all'organizzazione.</p>
+  </section>
+</main>
+<footer>Capodanno insieme · Bacheca condivisa</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getDatabase, ref, onValue, push, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyByVZHzFIUcsGibzWkCuxn1nKevrvTTOc0",
+  authDomain: "capodanno-c2669.firebaseapp.com",
+  databaseURL: "https://capodanno-c2669-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "capodanno-c2669",
+  storageBucket: "capodanno-c2669.appspot.com",
+  messagingSenderId: "656788642680",
+  appId: "1:656788642680:web:3db3d5f76679f34595468d"
+};
+
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+const db = getDatabase(initializeApp(firebaseConfig));
+const auth = getAuth();
+let data = {estimated:10,people:{},items:{},alcohol:{}};
+let ready = false;
+
+function el(tag, attrs={}, text=''){
+  const node=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==='class') node.className=v;
+    else if(k==='type'||k==='placeholder'||k==='step'||k==='min'||k==='max'||k==='value'||k==='checked'||k==='disabled') node[k]=v;
+    else node.setAttribute(k,v);
+  }
+  if(text!==undefined&&text!==null) node.textContent=text;
+  return node;
+}
+function actionButton(label, cls, fn){
+  const b=el('button',{type:'button',class:cls||'tiny'},label);
+  b.addEventListener('click',fn); return b;
+}
+function amountInput(value, onChange, placeholder='€'){
+  const i=el('input',{type:'number',min:'0',step:'0.01',value:Number(value)||0});
+  i.setAttribute('aria-label',placeholder);
+  i.addEventListener('change',()=>onChange(Math.max(0,Number(i.value)||0)));
+  return i;
+}
+function renderPeople(){
+  const root=$('peopleList'); root.replaceChildren();
+  const people=Object.entries(data.people||{});
+  if(!people.length){root.append(el('p',{class:'empty'},'Nessun invitato ancora.'));return;}
+  for(const [key,p] of people){
+    const box=el('div',{class:'person'});
+    const top=el('div',{class:'person-top'});
+    top.append(el('span',{class:'person-name'},p.name||'Invitato senza nome'));
+    top.append(actionButton('Elimina','tiny danger',()=>{if(confirm('Eliminare questo invitato?'))remove(ref(db,`capodanno/people/${key}`));}));
+    box.append(top);
+    const pills=el('div',{class:'pills'});
+    pills.append(el('span',{class:`pill ${Number(p.paidAmount)>0?'paid':''}`},`Versato: ${money(p.paidAmount)}`));
+    pills.append(el('span',{class:'pill'},p.drink===false?'No alcol':'Alcolici sì'));
+    if(p.foodNotes) pills.append(el('span',{class:'pill warn'},`⚠ ${p.foodNotes}`));
+    box.append(pills);
+    const fields=el('div',{class:'person-fields'});
+    const name=el('input',{value:p.name||'',placeholder:'Nome'});
+    name.addEventListener('change',()=>update(ref(db,`capodanno/people/${key}`),{name:name.value.trim()}));
+    const paid=amountInput(p.paidAmount,(v)=>update(ref(db,`capodanno/people/${key}`),{paidAmount:v}),'Versato in euro');
+    const drink=el('select');
+    drink.append(el('option',{value:'yes'},'Beve alcolici'),el('option',{value:'no'},'Non beve'));
+    drink.value=p.drink===false?'no':'yes';
+    drink.addEventListener('change',()=>update(ref(db,`capodanno/people/${key}`),{drink:drink.value==='yes'}));
+    fields.append(name,paid,drink);box.append(fields);
+    const notes=el('input',{value:p.foodNotes||'',placeholder:'Allergie / intolleranze / note alimentari'});
+    notes.addEventListener('change',()=>update(ref(db,`capodanno/people/${key}`),{foodNotes:notes.value.trim()}));
+    box.append(notes);root.append(box);
+  }
+}
+function renderItems(group,rootId){
+  const root=$(rootId);root.replaceChildren();
+  const entries=Object.entries(data[group]||{});
+  if(!entries.length){root.append(el('p',{class:'empty'},'Nessuna voce inserita.'));return;}
+  for(const [key,item] of entries){
+    const box=el('div',{class:`item ${item.done?'done':''}`});
+    const top=el('div',{class:'item-top'});
+    const title=el('span',{class:'item-title'},`${item.name||'Voce'}${item.qty?' · '+item.qty:''}`);
+    top.append(title);
+    top.append(actionButton('Elimina','tiny danger',()=>{if(confirm('Eliminare questa voce?'))remove(ref(db,`capodanno/${group}/${key}`));}));
+    box.append(top);
+    const controls=el('div',{class:'item-grid'});
+    const name=el('input',{value:item.name||'',placeholder:'Nome prodotto'});
+    name.addEventListener('change',()=>update(ref(db,`capodanno/${group}/${key}`),{name:name.value.trim()}));
+    const qty=el('input',{value:item.qty||'',placeholder:'Quantità'});
+    qty.addEventListener('change',()=>update(ref(db,`capodanno/${group}/${key}`),{qty:qty.value.trim()}));
+    const price=amountInput(item.price,(v)=>update(ref(db,`capodanno/${group}/${key}`),{price:v}),'Costo in euro');
+    const check=el('label',{class:'check'});const cb=el('input',{type:'checkbox'});cb.checked=!!item.done;
+    cb.addEventListener('change',()=>update(ref(db,`capodanno/${group}/${key}`),{done:cb.checked}));
+    check.append(cb,document.createTextNode('Preso'));controls.append(name,qty,price,check);
+    box.append(controls);root.append(box);
+  }
+}
+function renderSummary(){
+  const people=Object.values(data.people||{});
+  const received=people.reduce((s,p)=>s+(Number(p.paidAmount)||0),0);
+  const expected=people.length*(Number(data.estimated)||0);
+  const food=Object.values(data.items||{}).reduce((s,x)=>s+(Number(x.price)||0),0);
+  const drinks=Object.values(data.alcohol||{}).reduce((s,x)=>s+(Number(x.price)||0),0);
+  const spent=food+drinks;
+  $('peopleCount').textContent=people.length;
+  $('receivedTotal').textContent=money(received);$('expenseTotal').textContent=money(spent);
+  $('balance').textContent=money(received-spent);
+  $('sumReceived').textContent=money(received);$('sumExpected').textContent=money(expected);
+  $('sumDue').textContent=money(Math.max(0,expected-received));$('sumSpent').textContent=money(spent);
+}
+function render(){
+  renderPeople();renderItems('items','foodList');renderItems('alcohol','drinkList');renderSummary();
+  if(document.activeElement!==$('baseQuote'))$('baseQuote').value=Number(data.estimated)||0;
+}
+$('personForm').addEventListener('submit',async e=>{
+  e.preventDefault();const name=$('personName').value.trim();if(!name)return;
+  await push(ref(db,'capodanno/people'),{name,paidAmount:Math.max(0,Number($('personPaid').value)||0),drink:$('personDrink').value==='yes',foodNotes:$('personFood').value.trim()});
+  e.target.reset();$('personPaid').value='0';
+});
+function addItemForm(formId,group,prefix){
+  $(formId).addEventListener('submit',async e=>{
+    e.preventDefault();const name=$(`${prefix}Name`).value.trim();if(!name)return;
+    await push(ref(db,`capodanno/${group}`),{name,qty:$(`${prefix}Qty`).value.trim(),price:Math.max(0,Number($(`${prefix}Price`).value)||0),done:false});
+    e.target.reset();$(`${prefix}Price`).value='0';
+  });
+}
+addItemForm('foodForm','items','food');addItemForm('drinkForm','alcohol','drink');
+$('baseQuote').addEventListener('change',()=>update(ref(db,'capodanno'),{estimated:Math.max(0,Number($('baseQuote').value)||0)}));
+
+try{
+  await signInAnonymously(auth);
+  onValue(ref(db,'capodanno'),snap=>{
+    const v=snap.val()||{};
+    data={estimated:Number(v.estimated??10),people:v.people||{},items:v.items||{},alcohol:v.alcohol||{}};
+    ready=true;render();
+    $('connectionDot').className='dot ok';$('connectionText').textContent='Connesso · modifiche sincronizzate in tempo reale';
+  },err=>{console.error(err);$('connectionDot').className='dot bad';$('connectionText').textContent='Errore di lettura: controlla le regole Firebase.';});
+}catch(err){
+  console.error(err);$('connectionDot').className='dot bad';
+  $('connectionText').textContent='Connessione non riuscita. Verifica Firebase Authentication e le regole del database.';
+}
+</script>
+</body>
+</html>
