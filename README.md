@@ -6,8 +6,8 @@ Static Firebase Realtime Database app for the public event page and payment admi
 
 - The public page lets anonymous visitors add participants and edit food and alcohol entries.
 - `admin.html` uses a password check in client-side JavaScript. Set `ADMIN_GATE_PASSWORD` in that file before use.
-- The password check is only a visual gate: it can be found or bypassed. Anonymous users can edit participant payment fields, so do not rely on it to protect the data.
-- The database allows public reads and anonymous edits to participant payment fields. Anyone who reaches the database can make those changes.
+- The password check is only a visual gate: it can be found or bypassed. Anonymous users can edit participant payment fields and delete participants, so do not rely on it to protect the data.
+- The database allows public reads and anonymous edits/deletions of participant records. Anyone who reaches the database can make those changes.
 - No Cloud Function or Firebase Secret is needed. Anonymous Authentication must be enabled.
 
 ## Firebase setup

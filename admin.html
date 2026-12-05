@@ -33,6 +33,7 @@
     .received{display:flex;align-items:center;gap:9px;min-height:44px}
     .received input{width:21px;height:21px;margin:0;accent-color:#286347}
     .payment-form button{grid-column:1/-1}
+    .delete-button{background:#a83232;margin-top:10px}
     footer{margin-top:22px}
     footer a{color:#286347}
     @media(max-width:520px){
@@ -75,9 +76,9 @@
   <script type="module">
     import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
     import {getAuth, inMemoryPersistence, setPersistence, signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-    import {getDatabase, onValue, ref, update} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+    import {getDatabase, onValue, ref, remove, update} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
 
-    const ADMIN_GATE_PASSWORD = 'Albatros.07';
+    const ADMIN_GATE_PASSWORD = 'scemochilegge';
     const firebaseConfig = {
       apiKey: 'AIzaSyByVZHzFIUcsGibzWkCuxn1nKevrvTTOc0',
       authDomain: 'capodanno-c2669.firebaseapp.com',
@@ -171,7 +172,26 @@
             save.disabled = false;
           }
         });
-        card.append(heading, form);
+        const deleteButton = makeElement('button', 'delete-button', 'Elimina partecipante');
+        deleteButton.type = 'button';
+        deleteButton.addEventListener('click', async () => {
+          const name = person.name || 'questo partecipante';
+          if (!window.confirm(`Eliminare ${name}? Questa operazione non si può annullare.`)) return;
+
+          deleteButton.disabled = true;
+          $('adminStatus').textContent = `Eliminazione di ${name} in corso…`;
+          try {
+            await authReady;
+            await remove(ref(db, `capodanno/people/${key}`));
+            $('adminStatus').textContent = `${name} è stato eliminato.`;
+          } catch (error) {
+            console.error('Errore durante l’eliminazione del partecipante:', error);
+            $('adminStatus').textContent = 'Eliminazione non riuscita. Riprova.';
+          } finally {
+            deleteButton.disabled = false;
+          }
+        });
+        card.append(heading, form, deleteButton);
         root.append(card);
       }
     }

@@ -10,7 +10,7 @@
       },
       "people": {
         "$personId": {
-          ".write": "auth != null && (auth.token.admin === true || (auth.token.firebase.sign_in_provider === 'anonymous' && ((!data.exists() && newData.exists()) || (data.exists() && newData.exists() && newData.child('name').val() === data.child('name').val() && newData.child('drink').val() === data.child('drink').val() && newData.child('foodNotes').val() === data.child('foodNotes').val()))))",
+          ".write": "auth != null && (auth.token.admin === true || (auth.token.firebase.sign_in_provider === 'anonymous' && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists()) || (data.exists() && newData.exists() && newData.child('name').val() === data.child('name').val() && newData.child('drink').val() === data.child('drink').val() && newData.child('foodNotes').val() === data.child('foodNotes').val()))))",
           ".validate": "newData.hasChildren(['name', 'amountDue', 'paidAmount', 'received', 'drink']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 70 && newData.child('amountDue').isNumber() && newData.child('amountDue').val() >= 0 && newData.child('paidAmount').isNumber() && newData.child('paidAmount').val() >= 0 && newData.child('received').isBoolean() && newData.child('drink').isBoolean()",
           "name": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 70"
