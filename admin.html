@@ -17,7 +17,9 @@
     form{display:grid;gap:12px}
     label{display:grid;gap:6px;font-weight:650}
     input{font:inherit;min-width:0;border:1px solid #cfc7ba;border-radius:10px;padding:11px 12px;background:#fff}
+    textarea{font:inherit;min-width:0;border:1px solid #cfc7ba;border-radius:10px;padding:11px 12px;background:#fff;resize:vertical}
     input:focus{outline:3px solid #b5d8c4;outline-offset:1px}
+    textarea:focus{outline:3px solid #b5d8c4;outline-offset:1px}
     button{font:inherit;font-weight:700;border:0;border-radius:10px;background:#286347;color:#fff;padding:11px 16px;cursor:pointer}
     button:disabled{opacity:.6;cursor:wait}
     .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -34,6 +36,13 @@
     .received input{width:21px;height:21px;margin:0;accent-color:#286347}
     .payment-form button{grid-column:1/-1}
     .delete-button{background:#a83232;margin-top:10px}
+    .update-form{margin-top:16px}
+    .updates{display:grid;gap:12px;margin-top:18px}
+    .announcement-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border:1px solid #e8e2d9;border-radius:12px;padding:14px}
+    .announcement-title{display:block;font-weight:750;overflow-wrap:anywhere}
+    .announcement-body{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+    .announcement-date{display:block;margin-top:6px;color:#655e54;font-size:.85rem}
+    .announcement-row .delete-button{flex:none;margin:0}
     footer{margin-top:22px}
     footer a{color:#286347}
     @media(max-width:520px){
@@ -61,12 +70,27 @@
       </form>
       <p id="loginStatus" class="status" role="status" aria-live="polite"></p>
     </section>
+    <section id="updatesPanel" class="card" hidden>
+      <h2>Aggiornamenti e notizie</h2>
+      <p class="hint">Pubblica un titolo e un messaggio, visibili nella homepage.</p>
+      <form id="updateForm" class="update-form">
+        <label for="updateTitle">Titolo
+          <input id="updateTitle" maxlength="100" required>
+        </label>
+        <label for="updateBody">Messaggio
+          <textarea id="updateBody" rows="5" maxlength="2000" required></textarea>
+        </label>
+        <button id="publishUpdateButton" type="submit">Pubblica aggiornamento</button>
+      </form>
+      <p id="updatesStatus" class="status" role="status" aria-live="polite"></p>
+      <div id="updatesList" class="updates"><p class="empty">Nessun aggiornamento pubblicato.</p></div>
+    </section>
     <section id="adminPanel" class="card" hidden>
       <div class="topline">
         <h2>Partecipanti</h2>
         <button id="logoutButton" type="button">Esci</button>
       </div>
-      <p class="hint">Attenzione: chiunque può aggirare la password e modificare quote e pagamenti.</p>
+      <p class="hint">Attenzione: chiunque può aggirare la password e modificare quote, pagamenti e aggiornamenti.</p>
       <p id="adminStatus" class="status" role="status" aria-live="polite"></p>
       <div id="peopleList" class="people"></div>
     </section>
@@ -76,7 +100,7 @@
   <script type="module">
     import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
     import {getAuth, inMemoryPersistence, setPersistence, signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-    import {getDatabase, onValue, ref, remove, update} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+    import {getDatabase, onValue, push, ref, remove, update} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
 
     const ADMIN_GATE_PASSWORD = 'scemochilegge';
     const firebaseConfig = {
@@ -94,7 +118,7 @@
     const authReady = setPersistence(auth, inMemoryPersistence).then(() => signInAnonymously(auth));
     const db = getDatabase(app);
     const $ = (id) => document.getElementById(id);
-    let stopPeopleListener = null;
+    let stopDataListener = null;
 
     function makeElement(tag, className, text) {
       const element = document.createElement(tag);
@@ -197,16 +221,84 @@
       }
     }
 
-    function listenForPeople() {
-      if (stopPeopleListener) stopPeopleListener();
-      stopPeopleListener = onValue(ref(db, 'capodanno'), (snapshot) => {
+    function renderUpdates(updates) {
+      const root = $('updatesList');
+      root.replaceChildren();
+      const entries = Object.entries(updates || {}).sort(([, a], [, b]) => Number(b.createdAt) - Number(a.createdAt));
+      if (!entries.length) {
+        root.append(makeElement('p', 'empty', 'Nessun aggiornamento pubblicato.'));
+        return;
+      }
+
+      for (const [key, updateData] of entries) {
+        const row = makeElement('article', 'announcement-row');
+        const content = makeElement('div');
+        const date = new Date(Number(updateData.createdAt) || Date.now());
+        const time = makeElement('time', 'announcement-date', new Intl.DateTimeFormat('it-IT', {dateStyle:'medium', timeStyle:'short'}).format(date));
+        time.dateTime = date.toISOString();
+        content.append(
+          makeElement('strong', 'announcement-title', updateData.title || 'Aggiornamento'),
+          makeElement('p', 'announcement-body', updateData.body || ''),
+          time
+        );
+        const deleteButton = makeElement('button', 'delete-button', 'Elimina');
+        deleteButton.type = 'button';
+        deleteButton.addEventListener('click', async () => {
+          if (!window.confirm(`Eliminare l’aggiornamento "${updateData.title || 'senza titolo'}"?`)) return;
+          deleteButton.disabled = true;
+          $('updatesStatus').textContent = 'Eliminazione in corso…';
+          try {
+            await authReady;
+            await remove(ref(db, `capodanno/updates/${key}`));
+            $('updatesStatus').textContent = 'Aggiornamento eliminato.';
+          } catch (error) {
+            console.error('Errore durante l’eliminazione dell’aggiornamento:', error);
+            $('updatesStatus').textContent = 'Eliminazione non riuscita. Riprova.';
+          } finally {
+            deleteButton.disabled = false;
+          }
+        });
+        row.append(content, deleteButton);
+        root.append(row);
+      }
+    }
+
+    function listenForData() {
+      if (stopDataListener) stopDataListener();
+      stopDataListener = onValue(ref(db, 'capodanno'), (snapshot) => {
         const data = snapshot.val() || {};
         renderPeople(data.people, Number(data.estimated) || 10);
+        renderUpdates(data.updates);
       }, (error) => {
-        console.error('Errore durante il caricamento dei partecipanti:', error);
-        $('adminStatus').textContent = 'Impossibile caricare i partecipanti.';
+        console.error('Errore durante il caricamento dei dati:', error);
+        $('adminStatus').textContent = 'Impossibile caricare i dati.';
       });
     }
+
+    $('updateForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const title = $('updateTitle').value.trim();
+      const body = $('updateBody').value.trim();
+      if (!title || !body) {
+        $('updatesStatus').textContent = 'Inserisci un titolo e un messaggio.';
+        return;
+      }
+      const button = $('publishUpdateButton');
+      button.disabled = true;
+      $('updatesStatus').textContent = 'Pubblicazione in corso…';
+      try {
+        await authReady;
+        await push(ref(db, 'capodanno/updates'), {title, body, createdAt:Date.now()});
+        form.reset();
+        $('updatesStatus').textContent = 'Aggiornamento pubblicato.';
+      } catch (error) {
+        console.error('Errore durante la pubblicazione dell’aggiornamento:', error);
+        $('updatesStatus').textContent = 'Pubblicazione non riuscita. Riprova.';
+      } finally {
+        button.disabled = false;
+      }
+    });
 
     $('loginForm').addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -222,8 +314,9 @@
           $('adminPassword').value = '';
           $('loginPanel').hidden = true;
           $('adminPanel').hidden = false;
+          $('updatesPanel').hidden = false;
           $('adminStatus').textContent = 'Accesso non sicuro: chiunque può aggirare la password.';
-          listenForPeople();
+          listenForData();
         }
       } catch (error) {
         console.error('Errore durante l’accesso al database:', error);
@@ -234,11 +327,12 @@
     });
 
     $('logoutButton').addEventListener('click', () => {
-      if (stopPeopleListener) {
-        stopPeopleListener();
-        stopPeopleListener = null;
+      if (stopDataListener) {
+        stopDataListener();
+        stopDataListener = null;
       }
       $('adminPanel').hidden = true;
+      $('updatesPanel').hidden = true;
       $('loginPanel').hidden = false;
       $('adminPassword').value = '';
       $('loginStatus').textContent = '';

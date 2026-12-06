@@ -35,6 +35,24 @@
           }
         }
       },
+      "updates": {
+        "$updateId": {
+          ".write": "auth != null && (auth.token.admin === true || auth.token.firebase.sign_in_provider === 'anonymous')",
+          ".validate": "newData.hasChildren(['title', 'body', 'createdAt']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 100 && newData.child('body').isString() && newData.child('body').val().length > 0 && newData.child('body').val().length <= 2000 && newData.child('createdAt').isNumber() && newData.child('createdAt').val() > 0",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+          },
+          "body": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      },
       "items": {
         "$itemId": {
           ".write": "auth != null && (auth.token.admin === true || auth.token.firebase.sign_in_provider === 'anonymous')",

@@ -61,6 +61,12 @@ button:hover{filter:brightness(1.08);box-shadow:0 4px 16px rgba(212,175,55,.2)}b
 .drink-option input:focus-visible+span{outline:2px solid #fff;outline-offset:1px}
 .person,.item{background:rgba(12,17,28,.62);border:1px solid var(--line);border-radius:16px;padding:12px;margin:9px 0;display:grid;gap:9px}
 .person{padding:8px 8px 3px}
+.announcements{display:grid;gap:10px}
+.announcement{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(12,17,28,.62)}
+.announcement-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.announcement h3{margin:0;font-size:16px}
+.announcement time{flex:none;color:var(--muted);font-size:12px}
+.announcement p{margin:8px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
 #peopleList,#foodList{padding-top:16px}
 #personForm button{display:block}
 #foodForm button{align-self:end}
@@ -112,6 +118,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
 @media(max-width:720px){main{padding:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.full{grid-column:auto}.formgrid{grid-template-columns:.8fr 1.1fr}.formgrid input:first-child{grid-column:1/-1}.person-fields{grid-template-columns:1fr 1fr}.item-grid{grid-template-columns:1fr 1fr}.item-grid input:first-child{grid-column:1/-1}.item-grid button{grid-column:2;margin-top:3px}.stat{padding:13px}.stat strong{font-size:clamp(18px,5vw,23px)}#foodList .entry-main,#drinkList .entry-main{flex-basis:20%}.person .entry-summary{gap:9px 17px}.person .entry-meta{font-size:11px}}
 @media(max-width:340px){#foodList .entry-summary,#drinkList .entry-summary{gap:4px}#foodList .entry-main,#drinkList .entry-main{flex-basis:22%}#foodList .check,#drinkList .check{padding:8px 0;gap:4px}.countdown{gap:5px}.countdown-unit{min-width:55px;padding:7px 5px}}
 @media(max-width:420px){.firework{width:56px;height:56px}.firework-left{left:6px}.firework-right{right:6px}.firework-far-left{left:14%;top:32%}.firework-far-right{right:14%;top:68%}.countdown-unit{min-width:66px;padding:7px 9px}}
+@media(max-width:420px){.announcement-head{align-items:flex-start;flex-direction:column;gap:3px}}
 @media(prefers-reduced-motion:reduce){.firework{display:none}.dot.ok{animation:none}.progress-track span{transition:none}}
 </style>
 </head>
@@ -124,6 +131,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
     <div class="stat"><div class="stat-label"><small>Quote ricevute</small><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 6v12M15 9.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2"></path></svg></span></div><strong id="receivedTotal">€ 0,00</strong></div>
     <div class="stat"><div class="stat-label"><small>Spese inserite</small><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 16v-4M13 16V8M18 16v-7"></path></svg></span></div><strong id="expenseTotal">€ 0,00</strong></div>
     <div class="stat"><div class="stat-label"><small>Saldo attuale</small><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H20v14H6.5A2.5 2.5 0 0 1 4 16.5zM4 8h16M15 13h2"></path></svg></span></div><strong id="balance">€ 0,00</strong></div>
+  </section>
+  <section class="card" aria-labelledby="updatesTitle">
+    <h2 id="updatesTitle">📣 Aggiornamenti e notizie</h2>
+    <div id="updatesList" class="announcements" aria-live="polite"><p class="empty">Nessun aggiornamento.</p></div>
   </section>
   <div class="grid">
     <section class="card">
@@ -220,7 +231,7 @@ function updateCountdown(){
 updateCountdown();setInterval(updateCountdown,1000);
 const db = getDatabase(initializeApp(firebaseConfig));
 const auth = getAuth();
-let data = {estimated:10,people:{},items:{},alcohol:{}};
+let data = {estimated:10,people:{},items:{},alcohol:{},updates:{}};
 let ready = false;
 const openEntries = new Set();
 
@@ -312,6 +323,20 @@ function renderItems(group,rootId){
     details.append(controls);box.append(summary,details);root.append(box);
   }
 }
+function renderUpdates(){
+  const root=$('updatesList');root.replaceChildren();
+  const entries=Object.entries(data.updates||{}).sort(([,a],[,b])=>Number(b.createdAt||0)-Number(a.createdAt||0));
+  if(!entries.length){root.append(el('p',{class:'empty'},'Nessun aggiornamento.'));return;}
+  for(const [,item] of entries){
+    const box=el('article',{class:'announcement'});
+    const heading=el('div',{class:'announcement-head'});
+    const date=new Date(Number(item.createdAt)||Date.now());
+    const time=el('time',{datetime:date.toISOString()},new Intl.DateTimeFormat('it-IT',{dateStyle:'medium',timeStyle:'short'}).format(date));
+    heading.append(el('h3',{},item.title||'Aggiornamento'),time);
+    box.append(heading,el('p',{},item.body||''));
+    root.append(box);
+  }
+}
 function renderSummary(){
   const people=Object.values(data.people||{});
   const received=people.reduce((s,p)=>s+(p.received===true?Number(p.amountDue??data.estimated)||0:Number(p.paidAmount)||0),0);
@@ -331,7 +356,7 @@ function renderSummary(){
   $('quotaProgressBar').parentElement.setAttribute('aria-valuenow',String(progress));
 }
 function render(){
-  renderPeople();renderItems('items','foodList');renderItems('alcohol','drinkList');renderSummary();
+  renderPeople();renderItems('items','foodList');renderItems('alcohol','drinkList');renderUpdates();renderSummary();
 }
 $('personForm').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('personName').value.trim();if(!name)return;
@@ -361,7 +386,7 @@ try{
   await signInAnonymously(auth);
   onValue(ref(db,'capodanno'),snap=>{
     const v=snap.val()||{};
-    data={estimated:Number(v.estimated??10),people:v.people||{},items:v.items||{},alcohol:v.alcohol||{}};
+    data={estimated:Number(v.estimated??10),people:v.people||{},items:v.items||{},alcohol:v.alcohol||{},updates:v.updates||{}};
     ready=true;render();
     $('connectionDot').className='dot ok';$('connectionText').textContent='Sincronizzato in tempo reale';
   },err=>{console.error(err);$('connectionDot').className='dot bad';$('connectionText').textContent='Connessione non riuscita · controlla le regole Firebase';});
