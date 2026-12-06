@@ -294,10 +294,12 @@
         $('updatesStatus').textContent = 'Aggiornamento pubblicato.';
       } catch (error) {
         console.error('Errore durante la pubblicazione dell’aggiornamento:', error);
-        const permissionDenied = error?.code === 'PERMISSION_DENIED' || String(error?.message || '').includes('PERMISSION_DENIED');
+        const errorCode = String(error?.code || '');
+        const errorMessage = String(error?.message || error || 'Errore sconosciuto');
+        const permissionDenied = /permission.?denied/i.test(`${errorCode} ${errorMessage}`);
         $('updatesStatus').textContent = permissionDenied
-          ? 'Firebase ha negato la scrittura. Verifica che Anonymous Authentication sia attiva e che le regole aggiornate siano pubblicate nel progetto capodanno-c2669.'
-          : `Pubblicazione non riuscita${error?.code ? ` (${error.code})` : ''}. Riprova.`;
+          ? `Firebase ha negato la scrittura (${errorCode || 'PERMISSION_DENIED'}): ${errorMessage}. Verifica Anonymous Authentication e le regole pubblicate nel progetto capodanno-c2669.`
+          : `Pubblicazione non riuscita${errorCode ? ` (${errorCode})` : ''}: ${errorMessage}`;
       } finally {
         button.disabled = false;
       }
