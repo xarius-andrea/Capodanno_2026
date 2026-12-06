@@ -150,11 +150,12 @@
         form.addEventListener('submit', async (event) => {
           event.preventDefault();
           const amountDue = Number(due.input.value);
-          const paidAmount = Number(paid.input.value);
-          if (!Number.isFinite(amountDue) || amountDue < 0 || !Number.isFinite(paidAmount) || paidAmount < 0) {
+          const enteredPaidAmount = Number(paid.input.value);
+          if (!Number.isFinite(amountDue) || amountDue < 0 || !Number.isFinite(enteredPaidAmount) || enteredPaidAmount < 0) {
             $('adminStatus').textContent = 'Inserisci importi validi e non negativi.';
             return;
           }
+          const paidAmount = received.checked ? amountDue : enteredPaidAmount;
           save.disabled = true;
           $('adminStatus').textContent = 'Salvataggio in corso…';
           try {
