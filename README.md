@@ -15,3 +15,5 @@ Static Firebase Realtime Database app for the public event page and payment admi
 1. Make sure Firebase Authentication has the Anonymous provider enabled. The project configuration is in `index.html` and `admin.html`; `.firebaserc` selects `capodanno-c2669`.
 2. Before deploying database rules, inspect the rules currently configured in the Firebase console. `database.rules.json` is a proposed complete ruleset; merge existing requirements before deployment because deploying it replaces the currently deployed rules. The `updates` path must be included in the deployed rules for publishing announcements to work.
 3. Serve both HTML files over HTTPS (for example, Firebase Hosting or the existing static host). Open `admin.html` to manage participant payments. The public participant page remains `index.html`.
+
+garcon porcodio
