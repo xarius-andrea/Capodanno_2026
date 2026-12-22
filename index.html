@@ -172,8 +172,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
       <h2>🛒 Cibo e materiali</h2>
       <form id="foodForm" class="item-grid">
         <input id="foodName" placeholder="Es. Panettone, piatti…" required maxlength="100">
-        <input id="foodQty" placeholder="Quantità" maxlength="30">
-        <input id="foodPrice" class="no-spinner" type="number" min="0" step="0.01" placeholder=" Costo">
+        <input id="foodQty" placeholder="Quantità (es. 3)" maxlength="30">
+        <input id="foodPrice" class="no-spinner" type="number" min="0" step="0.01" placeholder="Prezzo unitario">
         <button type="submit">＋</button>
       </form>
       <div id="foodList"><p class="empty">Nessuna voce inserita.</p></div>
@@ -183,8 +183,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
       <h2>🥂 Bevande e alcolici</h2>
       <form id="drinkForm" class="item-grid">
         <input id="drinkName" placeholder="Es. Prosecco, acqua…" required maxlength="100">
-        <input id="drinkQty" placeholder="Quantità" maxlength="30">
-        <input id="drinkPrice" class="no-spinner" type="number" min="0" step="0.01" placeholder=" Costo">
+        <input id="drinkQty" placeholder="Quantità (es. 3)" maxlength="30">
+        <input id="drinkPrice" class="no-spinner" type="number" min="0" step="0.01" placeholder="Prezzo unitario">
         <button type="submit">＋</button>
       </form>
       <div id="drinkList"><p class="empty">Nessuna voce inserita.</p></div>
@@ -255,6 +255,15 @@ function amountInput(value, onChange, placeholder='€'){
   i.addEventListener('change',()=>onChange(Math.max(0,Number(i.value)||0)));
   return i;
 }
+function itemQuantity(value){
+  const match=String(value||'').trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:x|×)?/i);
+  if(!match)return 1;
+  const quantity=Number(match[1].replace(',','.'));
+  return Number.isFinite(quantity)&&quantity>0?quantity:1;
+}
+function itemTotal(item){
+  return (Number(item.price)||0)*itemQuantity(item.qty);
+}
 function initials(name){
   const parts=String(name||'').trim().split(/\s+/).filter(Boolean);
   if(!parts.length)return '?';
@@ -303,7 +312,12 @@ function renderItems(group,rootId){
     const summary=el('summary',{class:'entry-summary'});
     const title=el('span',{class:'entry-main item-title'},item.name||'Voce');
     const quantity=el('span',{class:'entry-meta item-title'},`Quantità: ${item.qty||'—'}`);
-    const cost=el('span',{class:'entry-meta'},`Costo: ${money(item.price)}`);
+    const unitPrice=Number(item.price)||0;
+    const quantityValue=itemQuantity(item.qty);
+    const costLabel=quantityValue!==1
+      ?`Costo: ${money(unitPrice)} × ${String(item.qty).trim()} = ${money(itemTotal(item))}`
+      :`Costo: ${money(itemTotal(item))}`;
+    const cost=el('span',{class:'entry-meta'},costLabel);
     const meta=el('span',{class:'entry-meta-stack'});
     meta.append(quantity,cost);summary.append(title,meta);
     const details=el('div',{class:'entry-details'});
@@ -313,7 +327,7 @@ function renderItems(group,rootId){
     name.addEventListener('change',()=>update(ref(db,`capodanno/${group}/${key}`),{name:name.value.trim()}));
     const qty=el('input',{value:item.qty||'',placeholder:'Quantità'});
     qty.addEventListener('change',()=>update(ref(db,`capodanno/${group}/${key}`),{qty:qty.value.trim()}));
-    const price=amountInput(item.price,(v)=>update(ref(db,`capodanno/${group}/${key}`),{price:v}),'Costo in euro');
+    const price=amountInput(item.price,(v)=>update(ref(db,`capodanno/${group}/${key}`),{price:v}),'Prezzo unitario in euro');
     const check=el('label',{class:'check'});const cb=el('input',{type:'checkbox'});cb.checked=!!item.done;
     check.addEventListener('click',e=>e.stopPropagation());
     cb.addEventListener('change',()=>update(ref(db,`capodanno/${group}/${key}`),{done:cb.checked}));
@@ -341,8 +355,8 @@ function renderSummary(){
   const people=Object.values(data.people||{});
   const received=people.reduce((s,p)=>s+(p.received===true?Number(p.amountDue??data.estimated)||0:Number(p.paidAmount)||0),0);
   const expected=people.reduce((s,p)=>s+(Number(p.amountDue??data.estimated)||0),0);
-  const food=Object.values(data.items||{}).reduce((s,x)=>s+(Number(x.price)||0),0);
-  const drinks=Object.values(data.alcohol||{}).reduce((s,x)=>s+(Number(x.price)||0),0);
+  const food=Object.values(data.items||{}).reduce((s,x)=>s+itemTotal(x),0);
+  const drinks=Object.values(data.alcohol||{}).reduce((s,x)=>s+itemTotal(x),0);
   const spent=food+drinks;
   $('peopleCount').textContent=people.length;
   $('receivedTotal').textContent=money(received);$('expenseTotal').textContent=money(spent);
