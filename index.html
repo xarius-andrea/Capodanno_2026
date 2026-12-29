@@ -175,7 +175,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
       <form id="foodForm" class="item-grid">
         <input id="foodName" placeholder="Es. Panettone, piatti…" required maxlength="100">
         <input id="foodQty" placeholder="Quantità (es. 3)" maxlength="30">
-        <input id="foodPrice" class="no-spinner" type="number" min="0" step="0.01" placeholder="Prezzo unitario">
+        <input id="foodPrice" class="no-spinner" type="number" step="0.01" placeholder="Prezzo unitario">
         <button type="submit">＋</button>
       </form>
       <div id="foodList"><p class="empty">Nessuna voce inserita.</p></div>
@@ -186,7 +186,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
       <form id="drinkForm" class="item-grid">
         <input id="drinkName" placeholder="Es. Prosecco, acqua…" required maxlength="100">
         <input id="drinkQty" placeholder="Quantità (es. 3)" maxlength="30">
-        <input id="drinkPrice" class="no-spinner" type="number" min="0" step="0.01" placeholder="Prezzo unitario">
+        <input id="drinkPrice" class="no-spinner" type="number" step="0.01" placeholder="Prezzo unitario">
         <button type="submit">＋</button>
       </form>
       <div id="drinkList"><p class="empty">Nessuna voce inserita.</p></div>
@@ -252,9 +252,12 @@ function actionButton(label, cls, fn){
   b.addEventListener('click',fn); return b;
 }
 function amountInput(value, onChange, placeholder='€'){
-  const i=el('input',{type:'number',min:'0',step:'0.01',value:Number(value)||0,class:'no-spinner'});
+  const i=el('input',{type:'number',step:'0.01',value:Number(value)||0,class:'no-spinner'});
   i.setAttribute('aria-label',placeholder);
-  i.addEventListener('change',()=>onChange(Math.max(0,Number(i.value)||0)));
+  i.addEventListener('change',()=>{
+    const value=Number(i.value);
+    if(Number.isFinite(value))onChange(value);
+  });
   return i;
 }
 function itemQuantity(value){
@@ -393,7 +396,9 @@ $('personForm').addEventListener('submit',async e=>{
 function addItemForm(formId,group,prefix){
   $(formId).addEventListener('submit',async e=>{
     e.preventDefault();const name=$(`${prefix}Name`).value.trim();if(!name)return;
-    await push(ref(db,`capodanno/${group}`),{name,qty:$(`${prefix}Qty`).value.trim(),price:Math.max(0,Number($(`${prefix}Price`).value)||0),done:false});
+    const price=Number($(`${prefix}Price`).value)||0;
+    if(!Number.isFinite(price))return;
+    await push(ref(db,`capodanno/${group}`),{name,qty:$(`${prefix}Qty`).value.trim(),price,done:false});
     e.target.reset();
   });
 }
