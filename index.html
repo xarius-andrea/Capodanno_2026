@@ -165,6 +165,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 18px 28px
       <div class="summaryline"><span>Quote previste</span><strong id="sumExpected">€ 0,00</strong></div>
       <div class="summaryline"><span>Da raccogliere</span><strong id="sumDue">€ 0,00</strong></div>
       <div class="summaryline"><span>Totale spese</span><strong id="sumSpent">€ 0,00</strong></div>
+      <div class="summaryline"><span>Totale dovuto per persona</span><strong id="sumPerPerson">€ 0,00</strong></div>
       <div class="summaryline"><span>Spese cibo e materiali</span><strong id="sumFood">€ 0,00</strong></div>
       <div class="summaryline"><span>Spese bevande e alcolici</span><strong id="sumDrinks">€ 0,00</strong></div>
       <div class="progress-copy"><strong id="quotaProgressLabel">Raccolti € 0,00 su € 0,00</strong><span id="quotaProgressPercent">0%</span></div>
@@ -374,6 +375,7 @@ function renderSummary(){
   $('balance').textContent=money(received-spent);
   $('sumReceived').textContent=money(received);$('sumExpected').textContent=money(expected);
   $('sumDue').textContent=money(Math.max(0,expected-received));$('sumSpent').textContent=money(spent);
+  $('sumPerPerson').textContent=money(people.length>0?spent/people.length:0);
   $('sumFood').textContent=money(food);$('sumDrinks').textContent=money(drinks);
   const progress=expected>0?Math.min(100,Math.round(received/expected*100)):0;
   $('quotaProgressLabel').textContent=`Raccolti ${money(received)} su ${money(expected)}`;
